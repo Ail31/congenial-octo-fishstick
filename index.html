@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Xando Coin Mining</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#0f172a;
+  color:#ffffff;
+  text-align:center;
+}
+header{
+  padding:30px;
+  background:#020617;
+}
+h1{margin:0;color:#38bdf8;}
+.container{padding:30px 15px;}
+.box{
+  background:#020617;
+  margin:15px auto;
+  padding:20px;
+  border-radius:10px;
+  max-width:420px;
+}
+input{
+  padding:12px;
+  width:80%;
+  border-radius:6px;
+  border:none;
+  margin-bottom:10px;
+}
+button{
+  padding:12px 25px;
+  font-size:16px;
+  border:none;
+  border-radius:8px;
+  background:#38bdf8;
+  color:#020617;
+  cursor:pointer;
+}
+button:disabled{background:#64748b;}
+.balance{font-size:34px;color:#22c55e;margin:15px 0;}
+footer{margin-top:30px;font-size:14px;color:#94a3b8;}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Xando Coin</h1>
+  <p>Mining Platform (Like Pi Network)</p>
+</header>
+
+<div class="container">
+
+  <div class="box" id="registerBox">
+    <h3>Register</h3>
+    <input type="text" id="username" placeholder="Enter username">
+    <br>
+    <button onclick="register()">Register</button>
+  </div>
+
+  <div class="box" id="miningBox" style="display:none;">
+    <h3>Welcome, <span id="user"></span></h3>
+    <div class="balance"><span id="coins">0.000</span> XND</div>
+    <button id="mineBtn" onclick="startMining()">Start Mining</button>
+    <p id="timer"></p>
+  </div>
+
+</div>
+
+<footer>
+© 2026 Xando Coin
+</footer>
+
+<script>
+let coins = localStorage.getItem("coins") ? parseFloat(localStorage.getItem("coins")) : 0;
+let lastMine = localStorage.getItem("lastMine");
+let username = localStorage.getItem("username");
+
+function register(){
+  let u = document.getElementById("username").value;
+  if(u.length < 3){ alert("Username too short"); return; }
+  localStorage.setItem("username", u);
+  location.reload();
+}
+
+function init(){
+  if(username){
+    document.getElementById("registerBox").style.display="none";
+    document.getElementById("miningBox").style.display="block";
+    document.getElementById("user").innerText=username;
+    document.getElementById("coins").innerText=coins.toFixed(3);
+    checkCooldown();
+  }
+}
+init();
+
+function startMining(){
+  let now = Date.now();
+  localStorage.setItem("lastMine", now);
+  coins += 1;
+  localStorage.setItem("coins", coins);
+  document.getElementById("coins").innerText=coins.toFixed(3);
+  checkCooldown();
+}
+
+function checkCooldown(){
+  if(!lastMine) return;
+  let diff = Date.now() - lastMine;
+  let hours = 24 - Math.floor(diff / 3600000);
+  if(hours > 0){
+    document.getElementById("mineBtn").disabled = true;
+    document.getElementById("timer").innerText = "Next mining in " + hours + " hours";
+  } else {
+    document.getElementById("mineBtn").disabled = false;
+    document.getElementById("timer").innerText = "You can mine now";
+  }
+}
+</script>
+
+</body>
+</html>
